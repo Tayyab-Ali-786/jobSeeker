@@ -1,11 +1,11 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { createClient } from '@supabase/supabase-js';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Send, CheckCircle2, UploadCloud, FileText } from 'lucide-react';
+import { Send, CheckCircle2, UploadCloud, FileText, RefreshCw } from 'lucide-react';
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
 const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '';
@@ -31,43 +31,45 @@ export default function LeadFeed() {
   const [isUploading, setIsUploading] = useState(false);
   const [resumeUploaded, setResumeUploaded] = useState(false);
 
-  useEffect(() => {
-    async function fetchJobs() {
-      if (!supabaseUrl || !supabaseKey) {
-        setLoading(false);
-        return;
-      }
-
-      const { data, error } = await supabase
-        .from('jobs')
-        .select('*')
-        .gte('score', 70)
-        .order('score', { ascending: false })
-        .order('created_at', { ascending: false });
-
-      if (error) {
-        console.error('Error fetching jobs:', error);
-      } else {
-        setJobs(data as Job[]);
-      }
-
-      // Check if resume is already uploaded (gracefully handle if table doesn't exist)
-      try {
-        const { data: profile } = await supabase
-          .from('user_profiles')
-          .select('id')
-          .eq('id', 1)
-          .single();
-        if (profile) setResumeUploaded(true);
-      } catch {
-        // Table may not exist yet — that's fine, user just hasn't uploaded a resume
-      }
-
+  const fetchJobs = useCallback(async () => {
+    if (!supabaseUrl || !supabaseKey) {
       setLoading(false);
+      return;
     }
 
-    fetchJobs();
+    setLoading(true);
+
+    const { data, error } = await supabase
+      .from('jobs')
+      .select('*')
+      .gte('score', 70)
+      .order('score', { ascending: false })
+      .order('created_at', { ascending: false });
+
+    if (error) {
+      console.error('Error fetching jobs:', error);
+    } else {
+      setJobs(data as Job[]);
+    }
+
+    // Check if resume is already uploaded (gracefully handle if table doesn't exist)
+    try {
+      const { data: profile } = await supabase
+        .from('user_profiles')
+        .select('id')
+        .eq('id', 1)
+        .single();
+      if (profile) setResumeUploaded(true);
+    } catch {
+      // Table may not exist yet — that's fine, user just hasn't uploaded a resume
+    }
+
+    setLoading(false);
   }, []);
+
+  useEffect(() => {
+    fetchJobs();
+  }, [fetchJobs]);
 
   const handleSendWhatsApp = async (job: Job) => {
     setSendingId(job.id);
@@ -118,7 +120,7 @@ export default function LeadFeed() {
       const result = await response.json();
       if (response.ok) {
         setResumeUploaded(true);
-        alert("Resume successfully parsed and vaulted! You can trigger the Scout to analyze jobs using it now.");
+        alert(resumeUploaded ? "Resume updated successfully! The Scout will use your new resume next run." : "Resume successfully parsed and vaulted! You can trigger the Scout to analyze jobs using it now.");
       } else {
         alert("Upload failed: " + result.error);
       }
@@ -154,6 +156,14 @@ export default function LeadFeed() {
           <p className="mt-4 text-xl text-slate-400 font-medium">
             High-quality remote leads, curated by AI for <span className="text-emerald-400">Tayyab</span>.
           </p>
+          <button
+            onClick={fetchJobs}
+            disabled={loading}
+            className="mt-4 inline-flex items-center gap-2 text-sm text-slate-400 hover:text-emerald-400 transition-colors disabled:opacity-50"
+          >
+            <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
+            {loading ? 'Refreshing...' : 'Refresh Jobs'}
+          </button>
 
           <div className="mt-8 flex justify-center">
             <div className={"flex items-center gap-4 px-6 py-4 rounded-xl border backdrop-blur-sm " + (resumeUploaded ? "bg-emerald-500/10 border-emerald-500/20 text-emerald-300" : "bg-slate-800/50 border-slate-700 text-slate-300")}>
@@ -166,21 +176,21 @@ export default function LeadFeed() {
                   </div>
                 </>
               ) : (
-                <>
-                  <div className="text-left leading-tight mr-4">
-                    <p className="font-bold text-slate-200">No Resume Found</p>
-                    <p className="text-sm text-slate-400">Upload a PDF so the AI can match your exact skills.</p>
-                  </div>
-                  <label className="relative cursor-pointer bg-emerald-600 hover:bg-emerald-500 transition-colors text-white text-sm font-semibold px-4 py-2 rounded-lg shadow-sm flex items-center gap-2">
-                    {isUploading ? (
-                      <><div className="h-4 w-4 rounded-full border-2 border-t-transparent animate-spin inline-block"></div> Parsing...</>
-                    ) : (
-                      <><UploadCloud className="h-4 w-4" /> Upload PDF</>
-                    )}
-                    <input type="file" accept=".pdf,.txt" className="sr-only" onChange={handleFileUpload} disabled={isUploading} />
-                  </label>
-                </>
+                <div className="text-left leading-tight mr-4">
+                  <p className="font-bold text-slate-200">No Resume Found</p>
+                  <p className="text-sm text-slate-400">Upload a PDF so the AI can match your exact skills.</p>
+                </div>
               )}
+              <label className="relative cursor-pointer bg-emerald-600 hover:bg-emerald-500 transition-colors text-white text-sm font-semibold px-4 py-2 rounded-lg shadow-sm flex items-center gap-2">
+                {isUploading ? (
+                  <><div className="h-4 w-4 rounded-full border-2 border-t-transparent animate-spin inline-block"></div> Parsing...</>
+                ) : resumeUploaded ? (
+                  <><UploadCloud className="h-4 w-4" /> Update Resume</>
+                ) : (
+                  <><UploadCloud className="h-4 w-4" /> Upload PDF</>
+                )}
+                <input type="file" accept=".pdf,.txt" className="sr-only" onChange={handleFileUpload} disabled={isUploading} />
+              </label>
             </div>
           </div>
         </div>
