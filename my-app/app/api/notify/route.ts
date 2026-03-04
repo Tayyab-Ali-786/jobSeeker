@@ -34,10 +34,11 @@ export async function POST(req: Request) {
     });
 
     return NextResponse.json({ success: true, messageId: message.sid });
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('Twilio Error:', error);
+    const message = error instanceof Error ? error.message : 'Failed to send WhatsApp message';
     return NextResponse.json(
-      { error: error.message || 'Failed to send WhatsApp message' },
+      { error: message },
       { status: 500 }
     );
   }

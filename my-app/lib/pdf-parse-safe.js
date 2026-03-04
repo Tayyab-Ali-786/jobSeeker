@@ -3,5 +3,6 @@
 // load a test PDF file. In Next.js Turbopack, module.parent is null,
 // which causes it to crash with ENOENT. This wrapper imports the actual
 // parsing function directly from pdf-parse/lib/pdf-parse.js, skipping index.js.
+// eslint-disable-next-line @typescript-eslint/no-require-imports
 const pdfParse = require('pdf-parse/lib/pdf-parse.js');
 module.exports = pdfParse;

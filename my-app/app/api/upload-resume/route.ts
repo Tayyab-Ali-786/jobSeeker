@@ -23,7 +23,7 @@ export async function POST(req: Request) {
         let parsedText = '';
         if (file.type === 'application/pdf') {
             // Use our safe wrapper that skips pdf-parse's broken debug mode
-            const pdfParse = require('../../../lib/pdf-parse-safe');
+            const { default: pdfParse } = await import('../../../lib/pdf-parse-safe');
             const pdfData = await pdfParse(buffer);
             parsedText = pdfData.text;
         } else if (file.type === 'text/plain') {
@@ -52,10 +52,11 @@ export async function POST(req: Request) {
 
         return NextResponse.json({ success: true, message: 'Resume processed and saved successfully' });
 
-    } catch (error: any) {
+    } catch (error: unknown) {
+        const message = error instanceof Error ? error.message : 'Failed to process resume';
         console.error('Error parsing resume:', error);
         return NextResponse.json(
-            { error: error.message || 'Failed to process resume' },
+            { error: message },
             { status: 500 }
         );
     }
