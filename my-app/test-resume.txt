@@ -1,0 +1,23 @@
+Tayyab Ali Rashid
+Software Engineer
+
+SUMMARY
+Full-stack developer with 2 years of experience specializing in the MERN stack (MongoDB, Express, React, Node.js) and Next.js. Passionate about AI Integration, having built RedeemX, a project that integrates Gemini AI, Pinecone vector database, and Stripe payments. Seeking remote Software Engineering, Full Stack, or Frontend/Backend roles.
+
+SKILLS
+- Languages: JavaScript, TypeScript, Python, HTML, CSS
+- Frontend: React.js, Next.js, Tailwind CSS, Shadcn/UI
+- Backend: Node.js, Express.js, REST APIs
+- Database: MongoDB, PostgreSQL, Supabase, Pinecone
+- AI/ML: Google Gemini AI, LangChain, Vector Databases
+- DevOps: Git, Docker, Vercel, Playwright
+- Other: Stripe Payments, Twilio Integration, WebRTC
+
+EXPERIENCE
+Full Stack Developer | Freelance | 2024-Present
+- Built RedeemX: AI-powered coupon management platform with Gemini AI, Pinecone, and Stripe
+- Developed real-time video conferencing app using WebRTC and Socket.io
+- Created job scraping automation with Playwright and AI evaluation pipeline
+
+EDUCATION
+FAST-NUCES | Computer Science | 2023-Present
